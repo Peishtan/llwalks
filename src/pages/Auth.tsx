@@ -17,10 +17,10 @@ const Auth = () => {
   const { signUp, signIn, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect to dashboard if already logged in
+  // Open the main Path once the authenticated session is ready
   useEffect(() => {
     if (!authLoading && user) {
-      navigate('/dashboard');
+      navigate('/', { replace: true });
     }
   }, [user, authLoading, navigate]);
 
