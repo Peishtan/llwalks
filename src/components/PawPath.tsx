@@ -1,6 +1,8 @@
 import { useMemo, useRef, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { getDaysInMonth, format } from 'date-fns';
+import { getDaysInMonth } from 'date-fns';
+import { getSeattleMonthStr } from '@/lib/timezone';
+import { getPathMonthOptions } from '@/lib/path-months';
 import llAvatar from '@/assets/ll-avatar-transparent.png';
 import januaryBg from '@/assets/themes/january-bg.jpg';
 import julyBg from '@/assets/themes/july-bg.jpg';
@@ -271,18 +273,18 @@ const PawPath = ({ walkDays, isRaining, selectedMonth, selectedYear, onMonthChan
     return max;
   }, [walkDays, selectedMonth, selectedYear]);
 
-  // Month dropdown options — forward-looking desk calendar starting March 2026
-  const monthOptions = useMemo(() => {
-    const startMonth = 2; // March (0-indexed)
-    const startYear = 2026;
-    const opts: { month: number; year: number; label: string }[] = [];
-    // Show 12 months forward from launch month
-    for (let i = 0; i < 12; i++) {
-      const d = new Date(startYear, startMonth + i, 1);
-      opts.push({ month: d.getMonth(), year: d.getFullYear(), label: format(d, 'MMMM yyyy') });
-    }
-    return opts;
+  // Keep the range current even when the board stays open across a month boundary.
+  const [currentMonth, setCurrentMonth] = useState(getSeattleMonthStr);
+  useEffect(() => {
+    const refreshMonth = () => setCurrentMonth(getSeattleMonthStr());
+    const timer = window.setInterval(refreshMonth, 60_000);
+    window.addEventListener('focus', refreshMonth);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refreshMonth);
+    };
   }, []);
+  const monthOptions = useMemo(() => getPathMonthOptions(currentMonth), [currentMonth]);
 
   const selectValue = `${selectedYear}-${selectedMonth}`;
 
@@ -301,7 +303,7 @@ const PawPath = ({ walkDays, isRaining, selectedMonth, selectedYear, onMonthChan
             onMonthChange(m, y);
           }}
         >
-          <SelectTrigger className="w-[155px] h-8 text-xs font-display font-bold bg-muted border-border rounded-xl">
+          <SelectTrigger aria-label="Select month" className="w-[155px] h-11 text-xs font-display font-bold bg-muted border-border rounded-xl">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
