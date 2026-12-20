@@ -428,7 +428,16 @@ const PawPath = ({ walkDays, isRaining, selectedMonth, selectedYear, onMonthChan
                     transition={{ duration: 0.5, ease: 'easeInOut' }}
                   />
                 ) : hadWalk ? (
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="#5D4037" xmlns="http://www.w3.org/2000/svg">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="#D4943A"
+                    stroke="#3E2723"
+                    strokeWidth="1.25"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
                     <ellipse cx="12" cy="17" rx="5" ry="6" />
                     <circle cx="6" cy="8" r="3" />
                     <circle cx="18" cy="8" r="3" />
