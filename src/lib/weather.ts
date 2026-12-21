@@ -1,0 +1,36 @@
+import { Sun, Cloud, CloudRain, Snowflake } from 'lucide-react';
+
+export const WEATHER_OPTIONS = [
+  { value: 'sun', label: 'Sunny', Icon: Sun, color: '#D4943A' },
+  { value: 'cloudy', label: 'Cloudy', Icon: Cloud, color: '#A1887F' },
+  { value: 'rain', label: 'Rainy', Icon: CloudRain, color: '#5D4037' },
+  { value: 'snow', label: 'Snowy', Icon: Snowflake, color: '#D7C4A5' },
+] as const;
+
+export type Weather = typeof WEATHER_OPTIONS[number]['value'];
+export interface WalkLogData {
+  weather: Weather;
+  date: Date;
+  didPee: boolean;
+  didPoop: boolean;
+  notes?: string;
+}
+
+export function isWeather(value: string): value is Weather {
+  return WEATHER_OPTIONS.some(option => option.value === value);
+}
+
+export function getWeatherStats(activities: { activity_type: string; weather: string }[]) {
+  const totalWalks = activities.filter(a => a.activity_type === 'walk').length;
+  return WEATHER_OPTIONS.map(option => {
+    const walks = activities.filter(a => a.activity_type === 'walk' && a.weather === option.value).length;
+    const poops = activities.filter(a => a.activity_type === 'poop' && a.weather === option.value).length;
+    return {
+      ...option,
+      walks,
+      percent: totalWalks ? Math.round(walks / totalWalks * 100) : 0,
+      // Logs record separate events, not a linked yes/no outcome for each walk.
+      poopRate: walks >= 3 ? Math.round(poops / walks * 100) : null,
+    };
+  });
+}

@@ -1,3 +1,4 @@
+import { isWeather, type Weather } from '@/lib/weather';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { getDaysInMonth } from 'date-fns';
@@ -27,8 +28,9 @@ export const useActivities = () => {
   });
 
   const logActivity = useMutation({
-    mutationFn: async ({ type, weather, date, notes }: { type: 'walk' | 'pee' | 'poop'; weather: 'sun' | 'rain'; date?: Date; notes?: string }) => {
+    mutationFn: async ({ type, weather, date, notes }: { type: 'walk' | 'pee' | 'poop'; weather: Weather; date?: Date; notes?: string }) => {
       if (!user || !profile) throw new Error('Not authenticated');
+      if (!isWeather(weather)) throw new Error('Choose a valid weather option.');
 
       let treatsEarned = 0;
       let bonus = false;

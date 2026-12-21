@@ -1,0 +1,2 @@
+ALTER TABLE public.activity_log DROP CONSTRAINT activity_log_weather_check;
+ALTER TABLE public.activity_log ADD CONSTRAINT activity_log_weather_check CHECK (weather IN ('sun', 'cloudy', 'rain', 'snow'));

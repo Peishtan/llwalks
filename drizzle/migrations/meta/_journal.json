@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797826640222,
+      "tag": "0000_add_cloudy_and_snow_weather",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { type WalkLogData, WEATHER_OPTIONS } from '@/lib/weather';
 import { useState, useMemo } from 'react';
 import { useActivities } from '@/hooks/useActivities';
 import { useProfile } from '@/hooks/useProfile';
@@ -9,7 +10,7 @@ import WeatherInsights from '@/components/WeatherInsights';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths } from 'date-fns';
 import { isSameSeattleDay, toSeattleMonthStr, getSeattleNow } from '@/lib/timezone';
 import { motion } from 'framer-motion';
-import { Sun, CloudRain, PawPrint, Droplets, CalendarDays, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { PawPrint, Droplets, CalendarDays, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import PoopIcon from '@/components/PoopIcon';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -108,7 +109,7 @@ const History = () => {
     }
   };
 
-  const handleSubmitLog = (data: { weather: 'sun' | 'rain'; date: Date; didPee: boolean; didPoop: boolean; notes?: string }) => {
+  const handleSubmitLog = (data: WalkLogData) => {
     logActivity.mutate({ type: 'walk', weather: data.weather, date: data.date, notes: data.notes });
     if (data.didPee) logActivity.mutate({ type: 'pee', weather: data.weather, date: data.date });
     if (data.didPoop) logActivity.mutate({ type: 'poop', weather: data.weather, date: data.date });
@@ -235,8 +236,9 @@ const History = () => {
                             </span>
                           </div>
                           <span className="flex gap-1 mr-1">
-                            {item.weather.includes('sun') && <Sun className="w-3.5 h-3.5 text-foreground" />}
-                            {item.weather.includes('rain') && <CloudRain className="w-3.5 h-3.5 text-foreground" />}
+                            {WEATHER_OPTIONS.filter(option => item.weather.includes(option.value)).map(({ value, label, Icon }) => (
+                              <Icon key={value} className="w-3.5 h-3.5 text-foreground" role="img" aria-label={label} />
+                            ))}
                           </span>
                           {user && (
                             item.count > 1 ? (

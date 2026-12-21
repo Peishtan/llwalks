@@ -6,19 +6,20 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Textarea } from '@/components/ui/textarea';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
-import { Sun, CloudRain, Droplets, PawPrint, CalendarIcon } from 'lucide-react';
+import { Droplets, PawPrint, CalendarIcon } from 'lucide-react';
 import PoopIcon from '@/components/PoopIcon';
 import { cn } from '@/lib/utils';
+import { WEATHER_OPTIONS, type Weather, type WalkLogData } from '@/lib/weather';
 
 interface LogWalkDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: { weather: 'sun' | 'rain'; date: Date; didPee: boolean; didPoop: boolean; notes?: string }) => void;
+  onSubmit: (data: WalkLogData) => void;
   isPending?: boolean;
 }
 
 const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialogProps) => {
-  const [weather, setWeather] = useState<'sun' | 'rain'>('sun');
+  const [weather, setWeather] = useState<Weather>('sun');
   const [logDate, setLogDate] = useState<Date>(new Date());
   const [didPee, setDidPee] = useState(false);
   const [didPoop, setDidPoop] = useState(false);
@@ -41,7 +42,7 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-sm rounded-2xl border-2" style={{ borderColor: '#D7C4A5', background: '#FFF8F0' }}>
+      <DialogContent className="max-w-sm rounded-2xl border-2 max-h-[90dvh] overflow-y-auto" style={{ borderColor: '#D7C4A5', background: '#FFF8F0' }}>
         <DialogHeader>
           <DialogTitle className="font-display font-bold text-xl text-center" style={{ color: '#5D4037' }}>
             Log a Walk
@@ -112,33 +113,25 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
           {/* Weather */}
           <div>
             <p className="text-xs font-display font-bold mb-2" style={{ color: '#8D6E63' }}>Weather</p>
-            <div className="flex gap-3">
-              <Button
-                onClick={() => setWeather('sun')}
-                variant="outline"
-                className={`flex-1 h-12 rounded-2xl font-display font-bold ${weather === 'sun' ? 'ring-2' : ''}`}
-                style={{
-                  borderColor: '#A1887F',
-                  background: weather === 'sun' ? '#F5E6D0' : '#FFF8F0',
-                  color: '#5D4037',
-                }}
-              >
-                <Sun className="w-5 h-5 mr-1" style={{ color: '#5D4037' }} />
-                Sunny
-              </Button>
-              <Button
-                onClick={() => setWeather('rain')}
-                variant="outline"
-                className={`flex-1 h-12 rounded-2xl font-display font-bold ${weather === 'rain' ? 'ring-2' : ''}`}
-                style={{
-                  borderColor: '#A1887F',
-                  background: weather === 'rain' ? '#E8D5B7' : '#FFF8F0',
-                  color: '#5D4037',
-                }}
-              >
-                <CloudRain className="w-5 h-5 mr-1" style={{ color: '#5D4037' }} />
-                Rainy
-              </Button>
+            <div className="grid grid-cols-2 gap-3" role="group" aria-label="Weather">
+              {WEATHER_OPTIONS.map(({ value, label, Icon }) => (
+                <Button
+                  key={value}
+                  type="button"
+                  onClick={() => setWeather(value)}
+                  aria-pressed={weather === value}
+                  variant="outline"
+                  className={`h-12 rounded-2xl font-display font-bold ${weather === value ? 'ring-2 ring-foreground' : ''}`}
+                  style={{
+                    borderColor: '#A1887F',
+                    background: weather === value ? '#F5E6D0' : '#FFF8F0',
+                    color: '#5D4037',
+                  }}
+                >
+                  <Icon className="w-5 h-5 mr-1" aria-hidden="true" />
+                  {label}
+                </Button>
+              ))}
             </div>
           </div>
 
