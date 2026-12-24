@@ -1,3 +1,4 @@
+import { hasAccidentOnDay, isOnCalendarDay } from '@/lib/accidents';
 import { type WalkLogData, WEATHER_OPTIONS, walkLogEntries } from '@/lib/weather';
 import { useState, useMemo } from 'react';
 import { useActivities } from '@/hooks/useActivities';
@@ -8,7 +9,7 @@ import BottomNav from '@/components/BottomNav';
 import LogWalkDialog from '@/components/LogWalkDialog';
 import WeatherInsights from '@/components/WeatherInsights';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths } from 'date-fns';
-import { isSameSeattleDay, toSeattleMonthStr, getSeattleNow } from '@/lib/timezone';
+import { toSeattleMonthStr, getSeattleNow } from '@/lib/timezone';
 import { motion } from 'framer-motion';
 import { PawPrint, Droplets, CalendarDays, ChevronLeft, ChevronRight, Trash2, AlertTriangle } from 'lucide-react';
 import PoopIcon from '@/components/PoopIcon';
@@ -32,8 +33,8 @@ const History = () => {
   const { profile } = useProfile();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [viewMonth, setViewMonth] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date>(() => getSeattleNow());
+  const [viewMonth, setViewMonth] = useState(() => getSeattleNow());
   const [showLogDialog, setShowLogDialog] = useState(false);
   
   const now = getSeattleNow();
@@ -46,7 +47,7 @@ const History = () => {
 
   const dayActivities = useMemo(() => {
     if (!selectedDate) return [];
-    return activities.filter(a => isSameSeattleDay(a.logged_at, selectedDate));
+    return activities.filter(a => isOnCalendarDay(a.logged_at, selectedDate));
   }, [selectedDate, activities]);
 
   const consolidatedActivities = useMemo(() => {
@@ -82,7 +83,7 @@ const History = () => {
   }, [activities, viewMonth]);
 
   const getIconsForDay = (day: Date) => {
-    const dayActs = activities.filter(a => isSameSeattleDay(a.logged_at, day));
+    const dayActs = activities.filter(a => isOnCalendarDay(a.logged_at, day));
     const types: string[] = [];
     if (dayActs.some(a => a.activity_type === 'walk')) types.push('walk');
     if (dayActs.some(a => a.activity_type === 'pee')) types.push('pee');
@@ -146,7 +147,7 @@ const History = () => {
 
         {/* Calendar */}
         <Card className="border-2 border-border bg-card">
-          <CardContent className="p-4">
+          <CardContent className="p-2 sm:p-4">
             <div className="flex items-center justify-between mb-3">
               <Button variant="ghost" size="sm" onClick={() => setViewMonth(prev => subMonths(prev, 1))} className="p-1">
                 <ChevronLeft className="w-5 h-5 text-foreground" />
@@ -159,7 +160,7 @@ const History = () => {
               </Button>
             </div>
 
-            <div className="grid grid-cols-7 gap-1 text-center">
+            <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center">
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
                 <span key={i} className="text-xs font-display font-bold py-1 text-muted-foreground">{d}</span>
               ))}
@@ -170,17 +171,30 @@ const History = () => {
                 const types = getIconsForDay(day);
                 const isSelected = selectedDate && isSameDay(day, selectedDate);
                 const isToday = isSameDay(day, now);
+                const hasAccident = hasAccidentOnDay(activities, day);
 
                 return (
                   <button
                     key={day.toISOString()}
                     onClick={() => setSelectedDate(day)}
-                    className="relative p-1 rounded-lg text-xs font-bold transition-colors min-h-[40px] flex flex-col items-center justify-center gap-0.5"
+                    aria-label={`${format(day, 'MMMM d')}${hasAccident ? ', accident logged' : ''}`}
+                    aria-pressed={!!isSelected}
+                    className="relative p-1 rounded-lg text-xs font-bold transition-colors min-h-[44px] flex flex-col items-center justify-center gap-0.5"
                     style={{
                       background: isSelected ? 'hsl(25 30% 35%)' : isToday ? 'hsl(var(--muted))' : 'transparent',
                       color: isSelected ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
                     }}
                   >
+                    {hasAccident && (
+                      <AlertTriangle
+                        data-testid="accident-marker"
+                        aria-hidden="true"
+                        className="absolute top-0.5 right-0.5 w-3 h-3"
+                        fill="#D4943A"
+                        stroke={isSelected ? '#FFF8F0' : '#3E2723'}
+                        strokeWidth={2}
+                      />
+                    )}
                     <span>{day.getDate()}</span>
                     {types.length > 0 && (
                       <span className="flex gap-px">
@@ -197,6 +211,10 @@ const History = () => {
                 );
               })}
             </div>
+            <p className="mt-2 flex items-center justify-center gap-1 text-[11px] font-display text-muted-foreground">
+              <AlertTriangle className="w-3 h-3" fill="#D4943A" stroke="#3E2723" strokeWidth={2} aria-hidden="true" />
+              Accident day
+            </p>
           </CardContent>
         </Card>
 
