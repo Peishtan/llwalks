@@ -51,6 +51,58 @@ export type Database = {
         }
         Relationships: []
       }
+      agent_key_secrets: {
+        Row: {
+          key_hash: string
+          key_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          key_hash: string
+          key_id: string
+        }
+        Update: {
+          key_hash?: string
+          key_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_key_secrets_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: true
+            referencedRelation: "agent_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_keys: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          prefix: string
+          revoked_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          prefix: string
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          prefix?: string
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_id: string
@@ -121,7 +173,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      agent_operation: {
+        Args: { p_action: string; p_hash: string; p_payload?: Json }
+        Returns: Json
+      }
+      create_agent_key: {
+        Args: {
+          p_hash: string
+          p_name: string
+          p_prefix: string
+          p_user_id: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

@@ -1,4 +1,5 @@
 # Current work
-- [x] Allow four separate weather values in saved logs.
-- [x] Update shared logging, History icons, and weather insights.
-- [x] Test single-choice selection, weather calculations, saves, and mobile layout.
+- [x] Add private agent keys and atomic owner-scoped walk operations.
+- [x] Add the Agent keys screen and authenticated function.
+- [x] Verify API authorization, revocation, dates, errors, and atomic writes.
+- [x] Verify desktop/mobile key management and review security.

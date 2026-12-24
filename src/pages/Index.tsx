@@ -78,9 +78,14 @@ const Index = () => {
             </div>
           </div>
           {user ? (
+            <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => navigate('/agent-keys')} className="h-11 text-xs rounded-xl font-display text-foreground">
+              Agent keys
+            </Button>
             <Button variant="ghost" size="sm" onClick={signOut} className="text-xs rounded-xl font-display text-foreground">
               Logout
             </Button>
+            </div>
           ) : (
             <Button variant="ghost" size="sm" onClick={() => navigate('/auth')} className="text-xs rounded-xl font-display text-foreground">
               Login

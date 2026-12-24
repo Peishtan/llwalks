@@ -8,6 +8,13 @@
       "when": 1797826640222,
       "tag": "0000_add_cloudy_and_snow_weather",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798089903480,
+      "tag": "0001_agent_keys_and_atomic_walk_api",
+      "breakpoints": true
     }
   ]
 }
