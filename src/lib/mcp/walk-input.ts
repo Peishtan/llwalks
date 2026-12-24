@@ -14,6 +14,7 @@ export function walkInputShape(now: () => Date = () => new Date()) {
     weather: z.enum(WEATHER_VALUES).describe("Weather during the walk. Exactly one of sun, cloudy, rain or snow."),
     peed: z.boolean().optional().describe("True if LL peed on this walk. Defaults to false."),
     pooped: z.boolean().optional().describe("True if LL pooped on this walk. Defaults to false."),
+    accident: z.boolean().optional().describe("True if this was an indoor accident (for example LL pooped or peed inside). Marks the pee/poop entries, or the walk entry when neither is set. Defaults to false."),
     notes: z.string().max(1000).optional().describe("Optional note about the walk, up to 1,000 characters."),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").refine(value => {
       const parsed = new Date(`${value}T12:00:00Z`);

@@ -1,4 +1,4 @@
-import { type WalkLogData, WEATHER_OPTIONS } from '@/lib/weather';
+import { type WalkLogData, WEATHER_OPTIONS, walkLogEntries } from '@/lib/weather';
 import { useState, useMemo } from 'react';
 import { useActivities } from '@/hooks/useActivities';
 import { useProfile } from '@/hooks/useProfile';
@@ -10,7 +10,7 @@ import WeatherInsights from '@/components/WeatherInsights';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths } from 'date-fns';
 import { isSameSeattleDay, toSeattleMonthStr, getSeattleNow } from '@/lib/timezone';
 import { motion } from 'framer-motion';
-import { PawPrint, Droplets, CalendarDays, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
+import { PawPrint, Droplets, CalendarDays, ChevronLeft, ChevronRight, Trash2, AlertTriangle } from 'lucide-react';
 import PoopIcon from '@/components/PoopIcon';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -50,13 +50,14 @@ const History = () => {
   }, [selectedDate, activities]);
 
   const consolidatedActivities = useMemo(() => {
-    const grouped: Record<string, { type: string; count: number; weather: string[]; ids: string[]; notes: string[] }> = {};
+    const grouped: Record<string, { type: string; count: number; weather: string[]; ids: string[]; notes: string[]; accidents: number }> = {};
     dayActivities.forEach(a => {
       if (!grouped[a.activity_type]) {
-        grouped[a.activity_type] = { type: a.activity_type, count: 0, weather: [], ids: [], notes: [] };
+        grouped[a.activity_type] = { type: a.activity_type, count: 0, weather: [], ids: [], notes: [], accidents: 0 };
       }
       grouped[a.activity_type].count += 1;
       grouped[a.activity_type].ids.push(a.id);
+      if (a.accident) grouped[a.activity_type].accidents += 1;
       if (!grouped[a.activity_type].weather.includes(a.weather)) {
         grouped[a.activity_type].weather.push(a.weather);
       }
@@ -110,9 +111,7 @@ const History = () => {
   };
 
   const handleSubmitLog = (data: WalkLogData) => {
-    logActivity.mutate({ type: 'walk', weather: data.weather, date: data.date, notes: data.notes });
-    if (data.didPee) logActivity.mutate({ type: 'pee', weather: data.weather, date: data.date });
-    if (data.didPoop) logActivity.mutate({ type: 'poop', weather: data.weather, date: data.date });
+    walkLogEntries(data).forEach(entry => logActivity.mutate(entry));
     setShowLogDialog(false);
   };
 
@@ -234,6 +233,12 @@ const History = () => {
                                 <span className="ml-1 font-normal text-muted-foreground">×{item.count}</span>
                               )}
                             </span>
+                            {item.accidents > 0 && (
+                              <span className="ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold align-middle" style={{ background: '#F5E6D0', color: '#5D4037', border: '1px solid #D4943A' }}>
+                                <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                                Accident{item.accidents > 1 ? ` ×${item.accidents}` : ''}
+                              </span>
+                            )}
                           </div>
                           <span className="flex gap-1 mr-1">
                             {WEATHER_OPTIONS.filter(option => item.weather.includes(option.value)).map(({ value, label, Icon }) => (

@@ -73,7 +73,7 @@ async function walkOperation(ctx, action, payload = {}) {
 var get_walk_status_default = defineTool({
   name: "get_walk_status",
   title: "Get walk status",
-  description: "Get the signed-in user's status for today in Seattle time: today's activities (with their IDs), the days walked this month, and the current daily walk streak.",
+  description: "Get the signed-in user's status for today in Seattle time: today's activities (with their IDs and whether each was an indoor accident), the days walked this month, and the current daily walk streak.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_args, ctx) => {
@@ -98,6 +98,7 @@ function walkInputShape(now = () => /* @__PURE__ */ new Date()) {
     weather: z.enum(WEATHER_VALUES).describe("Weather during the walk. Exactly one of sun, cloudy, rain or snow."),
     peed: z.boolean().optional().describe("True if LL peed on this walk. Defaults to false."),
     pooped: z.boolean().optional().describe("True if LL pooped on this walk. Defaults to false."),
+    accident: z.boolean().optional().describe("True if this was an indoor accident (for example LL pooped or peed inside). Marks the pee/poop entries, or the walk entry when neither is set. Defaults to false."),
     notes: z.string().max(1e3).optional().describe("Optional note about the walk, up to 1,000 characters."),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").refine((value) => {
       const parsed = /* @__PURE__ */ new Date(`${value}T12:00:00Z`);
@@ -110,11 +111,11 @@ function walkInputShape(now = () => /* @__PURE__ */ new Date()) {
 var log_walk_default = defineTool2({
   name: "log_walk",
   title: "Log a walk",
-  description: "Log one walk for the signed-in user, with its weather and optional pee, poop, notes and Seattle date. Each call creates a new walk, so check get_walk_status before retrying an uncertain save.",
+  description: "Log one walk for the signed-in user, with its weather and optional pee, poop, indoor-accident flag, notes and Seattle date. Each call creates a new walk, so check get_walk_status before retrying an uncertain save.",
   inputSchema: walkInputShape(),
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  handler: async ({ weather, peed, pooped, notes, date }, ctx) => {
-    const data = await walkOperation(ctx, "walk", { weather, peed: peed ?? false, pooped: pooped ?? false, ...notes ? { notes } : {}, ...date ? { date } : {} });
+  handler: async ({ weather, peed, pooped, accident, notes, date }, ctx) => {
+    const data = await walkOperation(ctx, "walk", { weather, peed: peed ?? false, pooped: pooped ?? false, accident: accident ?? false, ...notes ? { notes } : {}, ...date ? { date } : {} });
     return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
   }
 });

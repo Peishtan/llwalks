@@ -1,4 +1,4 @@
-import { type WalkLogData } from '@/lib/weather';
+import { type WalkLogData, walkLogEntries } from '@/lib/weather';
 import { useState, useMemo } from 'react';
 import { getDaysInMonth } from 'date-fns';
 import { getSeattleNow, toSeattleMonthStr, toSeattleDay } from '@/lib/timezone';
@@ -63,9 +63,7 @@ const Index = () => {
   }
 
   const handleSubmitLog = (data: WalkLogData) => {
-    logActivity.mutate({ type: 'walk', weather: data.weather, date: data.date, notes: data.notes });
-    if (data.didPee) logActivity.mutate({ type: 'pee', weather: data.weather, date: data.date });
-    if (data.didPoop) logActivity.mutate({ type: 'poop', weather: data.weather, date: data.date });
+    walkLogEntries(data).forEach(entry => logActivity.mutate(entry));
     setShowLogDialog(false);
   };
 

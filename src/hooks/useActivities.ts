@@ -28,7 +28,7 @@ export const useActivities = () => {
   });
 
   const logActivity = useMutation({
-    mutationFn: async ({ type, weather, date, notes }: { type: 'walk' | 'pee' | 'poop'; weather: Weather; date?: Date; notes?: string }) => {
+    mutationFn: async ({ type, weather, date, notes, accident }: { type: 'walk' | 'pee' | 'poop'; weather: Weather; date?: Date; notes?: string; accident?: boolean }) => {
       if (!user || !profile) throw new Error('Not authenticated');
       if (!isWeather(weather)) throw new Error('Choose a valid weather option.');
 
@@ -57,6 +57,7 @@ export const useActivities = () => {
         weather,
         treats_earned: treatsEarned,
         bonus_earned: bonus,
+        accident: accident === true,
         ...(date ? { logged_at: date.toISOString() } : {}),
         ...(notes ? { notes } : {}),
       });

@@ -12,6 +12,7 @@ export function walkSchema(now = new Date()) {
     weather: z.enum(['sun', 'cloudy', 'rain', 'snow']),
     peed: z.boolean().optional().default(false),
     pooped: z.boolean().optional().default(false),
+    accident: z.boolean().optional().default(false),
     notes: z.string().max(1000).optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD').refine(value => {
       const parsed = new Date(`${value}T12:00:00Z`);

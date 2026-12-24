@@ -13,7 +13,18 @@ export interface WalkLogData {
   date: Date;
   didPee: boolean;
   didPoop: boolean;
+  accident: boolean;
   notes?: string;
+}
+
+// One log becomes a walk entry plus optional pee and poop entries.
+// The indoor-accident mark goes on the pee/poop entries, or on the walk when neither was chosen.
+export function walkLogEntries(data: WalkLogData) {
+  const outcomes = [...(data.didPee ? ['pee' as const] : []), ...(data.didPoop ? ['poop' as const] : [])];
+  return [
+    { type: 'walk' as const, weather: data.weather, date: data.date, notes: data.notes, accident: data.accident && outcomes.length === 0 },
+    ...outcomes.map(type => ({ type, weather: data.weather, date: data.date, accident: data.accident })),
+  ];
 }
 
 export function isWeather(value: string): value is Weather {

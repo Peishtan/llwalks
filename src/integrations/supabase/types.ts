@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       activity_log: {
         Row: {
+          accident: boolean
           activity_type: string
           bonus_earned: boolean
           created_at: string
@@ -28,6 +29,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accident?: boolean
           activity_type: string
           bonus_earned?: boolean
           created_at?: string
@@ -39,6 +41,7 @@ export type Database = {
           weather?: string
         }
         Update: {
+          accident?: boolean
           activity_type?: string
           bonus_earned?: boolean
           created_at?: string

@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Textarea } from '@/components/ui/textarea';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
-import { Droplets, PawPrint, CalendarIcon } from 'lucide-react';
+import { Droplets, PawPrint, CalendarIcon, AlertTriangle } from 'lucide-react';
 import PoopIcon from '@/components/PoopIcon';
 import { cn } from '@/lib/utils';
 import { WEATHER_OPTIONS, type Weather, type WalkLogData } from '@/lib/weather';
@@ -23,10 +23,11 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
   const [logDate, setLogDate] = useState<Date>(new Date());
   const [didPee, setDidPee] = useState(false);
   const [didPoop, setDidPoop] = useState(false);
+  const [accident, setAccident] = useState(false);
   const [notes, setNotes] = useState('');
 
   const handleSubmit = () => {
-    onSubmit({ weather, date: logDate, didPee, didPoop, notes: notes.trim() || undefined });
+    onSubmit({ weather, date: logDate, didPee, didPoop, accident, notes: notes.trim() || undefined });
   };
 
   const handleOpenChange = (newOpen: boolean) => {
@@ -35,6 +36,7 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
       setWeather('sun');
       setDidPee(false);
       setDidPoop(false);
+      setAccident(false);
       setNotes('');
     }
     onOpenChange(newOpen);
@@ -108,6 +110,21 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
                 <span className="text-xs">Poop</span>
               </Button>
             </div>
+            <Button
+              type="button"
+              onClick={() => setAccident(a => !a)}
+              aria-pressed={accident}
+              variant="outline"
+              className={`mt-3 w-full h-12 rounded-2xl font-display font-bold ${accident ? 'ring-2 ring-foreground' : ''}`}
+              style={{
+                borderColor: accident ? '#D4943A' : '#A1887F',
+                background: accident ? '#F5E6D0' : '#FFF8F0',
+                color: '#5D4037',
+              }}
+            >
+              <AlertTriangle className="w-5 h-5 mr-1" aria-hidden="true" />
+              Accident (indoors)
+            </Button>
           </div>
 
           {/* Weather */}

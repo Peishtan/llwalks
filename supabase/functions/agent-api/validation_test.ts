@@ -23,6 +23,13 @@ Deno.test('Notes max length, wrong field types and ownership injection', () => {
   assert(!walkSchema(now).safeParse({ weather: 'sun', peed: 'true' }).success);
   assert(!walkSchema(now).safeParse({ weather: 'sun', user_id: 'other' }).success);
 });
+Deno.test('Accident is an optional Boolean that defaults to off', () => {
+  const plain = walkSchema(now).safeParse({ weather: 'sun' });
+  assert(plain.success && plain.data.accident === false);
+  const flagged = walkSchema(now).safeParse({ weather: 'sun', pooped: true, accident: true });
+  assert(flagged.success && flagged.data.accident === true);
+  for (const bad of ['true', 1, null]) assert(!walkSchema(now).safeParse({ weather: 'sun', accident: bad }).success);
+});
 Deno.test('Named keys are nonempty and hashes do not reveal full keys', async () => {
   assert(!keyNameSchema.safeParse({ name: ' ' }).success);
   const a = generateKey(), b = generateKey();

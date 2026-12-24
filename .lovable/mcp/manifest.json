@@ -19,7 +19,7 @@
       {
         "name": "get_walk_status",
         "title": "Get walk status",
-        "description": "Get the signed-in user's status for today in Seattle time: today's activities (with their IDs), the days walked this month, and the current daily walk streak.",
+        "description": "Get the signed-in user's status for today in Seattle time: today's activities (with their IDs and whether each was an indoor accident), the days walked this month, and the current daily walk streak.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -36,7 +36,7 @@
       {
         "name": "log_walk",
         "title": "Log a walk",
-        "description": "Log one walk for the signed-in user, with its weather and optional pee, poop, notes and Seattle date. Each call creates a new walk, so check get_walk_status before retrying an uncertain save.",
+        "description": "Log one walk for the signed-in user, with its weather and optional pee, poop, indoor-accident flag, notes and Seattle date. Each call creates a new walk, so check get_walk_status before retrying an uncertain save.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,
@@ -63,6 +63,10 @@
             "pooped": {
               "type": "boolean",
               "description": "True if LL pooped on this walk. Defaults to false."
+            },
+            "accident": {
+              "type": "boolean",
+              "description": "True if this was an indoor accident (for example LL pooped or peed inside). Marks the pee/poop entries, or the walk entry when neither is set. Defaults to false."
             },
             "notes": {
               "type": "string",

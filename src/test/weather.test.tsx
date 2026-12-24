@@ -46,3 +46,17 @@ describe('weather insights', () => {
     expect(screen.getAllByText('Not enough data')).toHaveLength(4);
   });
 });
+
+describe('indoor accident mark', () => {
+  const base = { weather: 'sun' as const, date: new Date('2026-12-23T20:00:00Z') };
+  it('marks the pee and poop entries, not the walk', async () => {
+    const { walkLogEntries } = await import('@/lib/weather');
+    const entries = walkLogEntries({ ...base, didPee: true, didPoop: true, accident: true });
+    expect(entries.map(e => [e.type, e.accident])).toEqual([['walk', false], ['pee', true], ['poop', true]]);
+  });
+  it('marks the walk when neither pee nor poop was chosen, and nothing when off', async () => {
+    const { walkLogEntries } = await import('@/lib/weather');
+    expect(walkLogEntries({ ...base, didPee: false, didPoop: false, accident: true }).map(e => [e.type, e.accident])).toEqual([['walk', true]]);
+    expect(walkLogEntries({ ...base, didPee: false, didPoop: true, accident: false }).every(e => e.accident === false)).toBe(true);
+  });
+});

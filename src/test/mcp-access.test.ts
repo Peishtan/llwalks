@@ -32,4 +32,9 @@ describe('log_walk input rules', () => {
     expect(schema.safeParse({ weather: 'rain', notes: 'a'.repeat(1001) }).success).toBe(false);
     expect(schema.safeParse({ weather: 'rain', user_id: 'someone-else' }).success).toBe(false);
   });
+  it('accepts accident only as true or false', () => {
+    expect(schema.safeParse({ weather: 'rain', pooped: true, accident: true }).success).toBe(true);
+    expect(schema.safeParse({ weather: 'rain', accident: false }).success).toBe(true);
+    expect(schema.safeParse({ weather: 'rain', accident: 'yes' }).success).toBe(false);
+  });
 });
