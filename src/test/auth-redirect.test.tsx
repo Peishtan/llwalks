@@ -15,12 +15,13 @@ vi.mock('@/contexts/AuthContext', () => ({
 }));
 vi.mock('sonner', () => ({ toast: { error: mocks.error, success: vi.fn() } }));
 
-function LoginRoutes() {
+function LoginRoutes({ entry = '/auth' }: { entry?: string }) {
   return (
-    <MemoryRouter initialEntries={['/auth']}>
+    <MemoryRouter initialEntries={[entry]}>
       <Routes>
         <Route path="/auth" element={<Auth />} />
         <Route path="/" element={<h1>Main Path</h1>} />
+        <Route path="/.lovable/oauth/consent" element={<h1>Approval screen</h1>} />
         <Route path="*" element={<h1>Missing page</h1>} />
       </Routes>
     </MemoryRouter>
@@ -78,5 +79,27 @@ describe('login destination', () => {
     expect(screen.getByPlaceholderText('Email')).toHaveValue('tester@example.com');
     expect(screen.getByPlaceholderText('Password')).toHaveValue('test-password');
     expect(screen.getByRole('button', { name: /^Log In$/ })).toBeInTheDocument();
+  });
+
+  it('returns to the assistant approval screen after login when one was requested', async () => {
+    mocks.state.user = { id: 'test-user' };
+    render(<LoginRoutes entry={'/auth?next=' + encodeURIComponent('/.lovable/oauth/consent?authorization_id=abc')} />);
+    expect(await screen.findByRole('heading', { name: 'Approval screen' })).toBeInTheDocument();
+  });
+
+  it('ignores an outside return address and opens the main Path', async () => {
+    mocks.state.user = { id: 'test-user' };
+    render(<LoginRoutes entry={'/auth?next=' + encodeURIComponent('//evil.example/steal')} />);
+    expect(await screen.findByRole('heading', { name: 'Main Path' })).toBeInTheDocument();
+  });
+
+  it('sends new sign-ups back to the approval screen', async () => {
+    mocks.signUp.mockResolvedValue({ error: null });
+    render(<LoginRoutes entry={'/auth?next=' + encodeURIComponent('/.lovable/oauth/consent?authorization_id=abc')} />);
+    fireEvent.click(screen.getByRole('button', { name: /Sign up$/ }));
+    fireEvent.change(screen.getByPlaceholderText('Email'), { target: { value: 'tester@example.com' } });
+    fireEvent.change(screen.getByPlaceholderText('Password'), { target: { value: 'test-password' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Sign Up$/ }));
+    await waitFor(() => expect(mocks.signUp).toHaveBeenCalledWith('tester@example.com', 'test-password', window.location.origin + '/.lovable/oauth/consent?authorization_id=abc'));
   });
 });

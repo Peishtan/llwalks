@@ -13,6 +13,8 @@ import llAvatar from '@/assets/ll-avatar-transparent.png';
 import { motion } from 'framer-motion';
 import { PawPrint } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useWebMCP } from 'use-webmcp-tool';
+import { runWebMCPTool } from '@/lib/webmcp-telemetry';
 
 const Index = () => {
   const { user, signOut } = useAuth();
@@ -36,6 +38,19 @@ const Index = () => {
     });
     return days;
   }, [activities, selectedMonthStr]);
+
+  // Lets an in-browser assistant read what the Path currently shows
+  useWebMCP({
+    name: 'get_walked_days',
+    description: 'Read which days of the month currently shown on the Path have a logged walk.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true },
+    execute: () => runWebMCPTool('get_walked_days', () => {
+      if (isLoading) return 'The Path is still loading.';
+      const days = [...walkDays].sort((a, b) => a - b);
+      return days.length ? `Walked days in ${selectedMonthStr}: ${days.join(', ')}.` : `No walks shown for ${selectedMonthStr}.`;
+    }),
+  });
 
   if (isLoading) {
     return (

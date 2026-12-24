@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,18 +17,22 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const { signUp, signIn, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Where to go after sign-in: the main Path, or a validated in-app page such as an assistant approval screen
+  const next = oauthReturnPath(params.get('next') ?? '/');
+  const connecting = next.startsWith('/.lovable/oauth/consent');
 
   // Open the main Path once the authenticated session is ready
   useEffect(() => {
     if (!authLoading && user) {
-      navigate('/', { replace: true });
+      navigate(next, { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, next]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = isSignUp ? await signUp(email, password) : await signIn(email, password);
+    const { error } = isSignUp ? await signUp(email, password, new URL(next, window.location.origin).href) : await signIn(email, password);
     if (error) {
       toast.error(error.message);
     } else if (isSignUp) {
@@ -62,6 +67,7 @@ const Auth = () => {
             <CardTitle className="font-display text-xl">
               {isSignUp ? 'Create Account' : 'Welcome Back!'}
             </CardTitle>
+            {connecting && <p className="text-sm text-muted-foreground">Sign in to finish connecting your assistant.</p>}
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">

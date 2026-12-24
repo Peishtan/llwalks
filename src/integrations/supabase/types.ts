@@ -186,6 +186,10 @@ export type Database = {
         }
         Returns: string
       }
+      mcp_walk_operation: {
+        Args: { p_action: string; p_payload?: Json }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

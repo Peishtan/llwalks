@@ -3,3 +3,5 @@
 - [x] Add the Agent keys screen and authenticated function.
 - [x] Verify API authorization, revocation, dates, errors, and atomic writes.
 - [x] Verify desktop/mobile key management and review security.
+- [x] Add the protected MCP interface (OAuth approval screen, status/log/delete tools) and verify account isolation.
+- [ ] Republish so the hosted MCP endpoint serves the tools, then connect Muse (waits on the owner).

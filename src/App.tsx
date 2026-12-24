@@ -7,6 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import AgentKeys from "./pages/AgentKeys";
+import OAuthConsent from "./pages/OAuthConsent";
 
 import History from "./pages/History";
 import NotFound from "./pages/NotFound";
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/history" element={<History />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/agent-keys" element={<AgentKeys />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
