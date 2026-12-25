@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import BottomNav from '@/components/BottomNav';
 import LogWalkDialog from '@/components/LogWalkDialog';
 import WeatherInsights from '@/components/WeatherInsights';
+import AccidentSummary from '@/components/AccidentSummary';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths } from 'date-fns';
 import { toSeattleMonthStr, getSeattleNow } from '@/lib/timezone';
 import { motion } from 'framer-motion';
@@ -306,6 +307,15 @@ const History = () => {
             </Card>
           </motion.div>
         )}
+
+        {/* AI accident patterns for the viewed month */}
+        <AccidentSummary
+          key={format(viewMonth, 'yyyy-MM')}
+          activities={activities}
+          month={format(viewMonth, 'yyyy-MM')}
+          monthLabel={format(viewMonth, 'MMMM yyyy')}
+          signedIn={!!user}
+        />
 
         {/* Weather Insights */}
         <WeatherInsights activities={activities} />
