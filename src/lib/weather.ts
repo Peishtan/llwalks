@@ -1,4 +1,5 @@
 import { Sun, Cloud, CloudRain, Snowflake } from 'lucide-react';
+import type { AccidentType } from '@/lib/accident-types';
 
 export const WEATHER_OPTIONS = [
   { value: 'sun', label: 'Sunny', Icon: Sun, color: '#D4943A' },
@@ -14,6 +15,7 @@ export interface WalkLogData {
   didPee: boolean;
   didPoop: boolean;
   accident: boolean;
+  accidentTypes?: AccidentType[];
   notes?: string;
 }
 
@@ -21,9 +23,10 @@ export interface WalkLogData {
 // The indoor-accident mark goes on the pee/poop entries, or on the walk when neither was chosen.
 export function walkLogEntries(data: WalkLogData) {
   const outcomes = [...(data.didPee ? ['pee' as const] : []), ...(data.didPoop ? ['poop' as const] : [])];
+  const accidentTypes = data.accident ? data.accidentTypes ?? [] : [];
   return [
-    { type: 'walk' as const, weather: data.weather, date: data.date, notes: data.notes, accident: data.accident && outcomes.length === 0 },
-    ...outcomes.map(type => ({ type, weather: data.weather, date: data.date, accident: data.accident })),
+    { type: 'walk' as const, weather: data.weather, date: data.date, notes: data.notes, accident: data.accident && outcomes.length === 0, accidentTypes: data.accident && outcomes.length === 0 ? accidentTypes : [] },
+    ...outcomes.map(type => ({ type, weather: data.weather, date: data.date, accident: data.accident, accidentTypes: data.accident ? accidentTypes : [] })),
   ];
 }
 

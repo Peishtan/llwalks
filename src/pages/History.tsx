@@ -1,4 +1,5 @@
 import { hasAccidentOnDay, isOnCalendarDay } from '@/lib/accidents';
+import { accidentTypeLabels, accidentTypesForRecord, type AccidentType } from '@/lib/accident-types';
 import { type WalkLogData, WEATHER_OPTIONS, walkLogEntries } from '@/lib/weather';
 import { useState, useMemo } from 'react';
 import { useActivities } from '@/hooks/useActivities';
@@ -52,14 +53,19 @@ const History = () => {
   }, [selectedDate, activities]);
 
   const consolidatedActivities = useMemo(() => {
-    const grouped: Record<string, { type: string; count: number; weather: string[]; ids: string[]; notes: string[]; accidents: number }> = {};
+    const grouped: Record<string, { type: string; count: number; weather: string[]; ids: string[]; notes: string[]; accidents: number; accidentTypes: AccidentType[] }> = {};
     dayActivities.forEach(a => {
       if (!grouped[a.activity_type]) {
-        grouped[a.activity_type] = { type: a.activity_type, count: 0, weather: [], ids: [], notes: [], accidents: 0 };
+        grouped[a.activity_type] = { type: a.activity_type, count: 0, weather: [], ids: [], notes: [], accidents: 0, accidentTypes: [] };
       }
       grouped[a.activity_type].count += 1;
       grouped[a.activity_type].ids.push(a.id);
-      if (a.accident) grouped[a.activity_type].accidents += 1;
+      if (a.accident) {
+        grouped[a.activity_type].accidents += 1;
+        accidentTypesForRecord(a).forEach(type => {
+          if (!grouped[a.activity_type].accidentTypes.includes(type)) grouped[a.activity_type].accidentTypes.push(type);
+        });
+      }
       if (!grouped[a.activity_type].weather.includes(a.weather)) {
         grouped[a.activity_type].weather.push(a.weather);
       }
@@ -256,6 +262,7 @@ const History = () => {
                               <span className="ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold align-middle" style={{ background: '#F5E6D0', color: '#5D4037', border: '1px solid #D4943A' }}>
                                 <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                                 Accident{item.accidents > 1 ? ` ×${item.accidents}` : ''}
+                                {accidentTypeLabels(item.accidentTypes).length > 0 && `: ${accidentTypeLabels(item.accidentTypes).join(', ')}`}
                               </span>
                             )}
                           </div>

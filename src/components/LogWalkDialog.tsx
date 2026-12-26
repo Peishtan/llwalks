@@ -10,6 +10,7 @@ import { Droplets, PawPrint, CalendarIcon, AlertTriangle } from 'lucide-react';
 import PoopIcon from '@/components/PoopIcon';
 import { cn } from '@/lib/utils';
 import { WEATHER_OPTIONS, type Weather, type WalkLogData } from '@/lib/weather';
+import { ACCIDENT_TYPE_OPTIONS, type AccidentType } from '@/lib/accident-types';
 
 interface LogWalkDialogProps {
   open: boolean;
@@ -24,10 +25,28 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
   const [didPee, setDidPee] = useState(false);
   const [didPoop, setDidPoop] = useState(false);
   const [accident, setAccident] = useState(false);
+  const [accidentTypes, setAccidentTypes] = useState<AccidentType[]>([]);
+  const [accidentTypeError, setAccidentTypeError] = useState(false);
   const [notes, setNotes] = useState('');
 
   const handleSubmit = () => {
-    onSubmit({ weather, date: logDate, didPee, didPoop, accident, notes: notes.trim() || undefined });
+    if (accident && accidentTypes.length === 0) {
+      setAccidentTypeError(true);
+      return;
+    }
+    onSubmit({ weather, date: logDate, didPee, didPoop, accident, accidentTypes: accident ? accidentTypes : [], notes: notes.trim() || undefined });
+  };
+
+  const toggleAccident = () => {
+    const next = !accident;
+    setAccident(next);
+    setAccidentTypes(next ? [...(didPee ? ['pee' as const] : []), ...(didPoop ? ['poop' as const] : [])] : []);
+    setAccidentTypeError(false);
+  };
+
+  const toggleAccidentType = (type: AccidentType) => {
+    setAccidentTypes(current => current.includes(type) ? current.filter(value => value !== type) : [...current, type]);
+    setAccidentTypeError(false);
   };
 
   const handleOpenChange = (newOpen: boolean) => {
@@ -37,6 +56,8 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
       setDidPee(false);
       setDidPoop(false);
       setAccident(false);
+      setAccidentTypes([]);
+      setAccidentTypeError(false);
       setNotes('');
     }
     onOpenChange(newOpen);
@@ -112,7 +133,7 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
             </div>
             <Button
               type="button"
-              onClick={() => setAccident(a => !a)}
+              onClick={toggleAccident}
               aria-pressed={accident}
               variant="outline"
               className={`mt-3 w-full h-12 rounded-2xl font-display font-bold ${accident ? 'ring-2 ring-foreground' : ''}`}
@@ -125,6 +146,35 @@ const LogWalkDialog = ({ open, onOpenChange, onSubmit, isPending }: LogWalkDialo
               <AlertTriangle className="w-5 h-5 mr-1" aria-hidden="true" />
               Accident (indoors)
             </Button>
+            {accident && (
+              <div className="mt-3 rounded-2xl border p-3" style={{ borderColor: '#D7C4A5' }}>
+                <p className="text-xs font-display font-bold" style={{ color: '#8D6E63' }}>Accident types</p>
+                <p className="text-[11px] mb-2" style={{ color: '#8D6E63' }}>Select all that apply.</p>
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Accident types">
+                  {ACCIDENT_TYPE_OPTIONS.map(({ value, label }) => (
+                    <Button
+                      key={value}
+                      type="button"
+                      onClick={() => toggleAccidentType(value)}
+                      aria-label={`${label} accident`}
+                      aria-pressed={accidentTypes.includes(value)}
+                      variant="outline"
+                      className={`h-12 px-1 rounded-xl font-display font-bold text-xs ${accidentTypes.includes(value) ? 'ring-2 ring-foreground' : ''}`}
+                      style={{
+                        borderColor: accidentTypes.includes(value) ? '#D4943A' : '#A1887F',
+                        background: accidentTypes.includes(value) ? '#F5E6D0' : '#FFF8F0',
+                        color: '#5D4037',
+                      }}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+                {accidentTypeError && (
+                  <p role="alert" className="mt-2 text-xs font-bold" style={{ color: '#5D4037' }}>Choose at least one accident type.</p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Weather */}
